@@ -4,6 +4,7 @@ import { GameEngine } from "../engine/GameEngine";
 import { PauseMenuController } from "../engine/PauseMenuController";
 import { LayoutManager } from "../multiplayer/LayoutManager";
 import { useAppStore } from "../stores/appStore";
+import { usePreferences } from "../stores/preferencesStore";
 import { EventRegistry } from "../utils/EventRegistry";
 import type { Screen } from "./ScreenManager";
 
@@ -133,6 +134,7 @@ export class GameplayScreen implements Screen {
 			this.gameEngine = new GameEngine(this.canvas, chart, chartDifficulty, audioFile, globalOffset, {
 				showFps,
 				speedModifier,
+				gamepadConfig: usePreferences.getState().gamepadConfig,
 				rendererOptions: {
 					viewport,
 					songName: selectedSong.title,

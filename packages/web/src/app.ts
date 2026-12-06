@@ -1,4 +1,5 @@
 import "./styles/screens.css";
+import { DancePadMenuController } from "./input/DancePadMenuController";
 import type { PlayerResult } from "./multiplayer/PlayerState";
 import { Router, isMultiplayerRoute } from "./router";
 import { CalibrationScreen } from "./screens/CalibrationNew";
@@ -23,6 +24,7 @@ import { applyBackground, loadBackgrounds } from "./utils/background";
  * Manages screen navigation and application lifecycle
  */
 class App {
+	private menuController: DancePadMenuController | null = null;
 	private screenManager: ScreenManager;
 	private container: HTMLElement;
 	private router: Router;
@@ -48,6 +50,20 @@ class App {
 	 * Internal navigation handler - called by Router
 	 */
 	private handleNavigation(screenName: string, data?: unknown): void {
+		console.log("[Navigation] Entering:", screenName);
+		
+		//keep dance pad navigation available for the gameplay pause menu.
+		//The controller ignores input while gameplay is actively running
+		const menuEnabled = ![
+		    "gamepad-settings",
+		    "calibration",
+		].includes(screenName);
+
+		if (!menuEnabled) {
+		    this.menuController?.destroy();
+		    this.menuController = null;
+		}
+	
 		switch (screenName) {
 			case "main-menu":
 				// Clear multiplayer config when returning to main menu to prevent mode leakage
@@ -162,9 +178,16 @@ class App {
 			default:
 				console.warn(`Unknown screen: ${screenName}`);
 				this.navigateTo("main-menu");
+		} // end switch
+
+		// Start dance pad navigation when on a menu screen
+		if (menuEnabled && !this.menuController) {
+			console.log("[Navigation] Starting dance pad menu controller");
+			this.menuController = new DancePadMenuController();
 		}
-	}
-}
+
+	} //END of handleNavigation
+} // END of App class
 
 // Wait for DOM to be ready
 async function init() {
